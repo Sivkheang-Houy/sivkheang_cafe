@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ cafe.name }} – Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% macro glass(layers, size="") %}
+<span class="glass {{ size }}" aria-hidden="true">{% for color, h in layers %}<i style="flex:{{ h }};background:{{ color }}"></i>{% endfor %}</span>
+{% endmacro %}
+
+<header class="wrap top">
+  <span class="brand">{% if logo %}<img class="logo" src="{{ url_for('static', filename=logo) }}" alt="">{% endif %}{{ cafe.name }}</span>
+  <nav><a href="#menu">Menu</a><a href="#visit">Hours</a></nav>
+</header>
+
+<section class="wrap hero">
+  <h1>{{ cafe.tagline }}</h1>
+</section>
+
+<main class="wrap" id="menu">
+  <div class="filters" role="group" aria-label="Filter the menu">
+    <button type="button" data-filter="all" aria-pressed="true">Everything</button>
+    <button type="button" data-filter="coffee" aria-pressed="false">Coffee</button>
+    <button type="button" data-filter="snacks" aria-pressed="false">Snacks</button>
+  </div>
+
+  <section class="group" data-cat="coffee">
+    <div class="group-head"><h2>Coffee</h2><p>Price per cup, in US dollars</p></div>
+    <ul class="items">
+      {% for c in menu.coffee %}
+      <li class="item" id="{{ c.id }}">
+        <span class="thumb{% if c.photo %} photo{% endif %}">{% if c.photo %}<img src="{{ url_for('static', filename='images/' ~ c.photo) }}" alt="{{ c.name }}" loading="lazy">{% else %}{{ glass(c.layers) }}{% endif %}</span>
+        <div class="body">
+          <div class="line"><h3>{{ c.name }}</h3><span class="leader"></span><span class="price">{{ "$%.2f"|format(c.price) }}</span></div>
+          <p>{{ c.desc }}</p>
+          <p class="tags">{% for t in c.temp %}<span class="tag">{{ t }}</span>{% endfor %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="group" data-cat="snacks">
+    <div class="group-head"><h2>Snacks</h2><p>Price each, in US dollars</p></div>
+    <ul class="items">
+      {% for s in menu.snacks %}
+      <li class="item" id="{{ s.id }}">
+        {% if s.photo %}<span class="thumb photo"><img src="{{ url_for('static', filename='images/' ~ s.photo) }}" alt="{{ s.name }}" loading="lazy"></span>{% else %}<span class="thumb emoji" aria-hidden="true">{{ s.icon }}</span>{% endif %}
+        <div class="body">
+          <div class="line"><h3>{{ s.name }}</h3><span class="leader"></span><span class="price">{{ "$%.2f"|format(s.price) }}</span></div>
+          <p>{{ s.desc }}</p>
+          <p class="tags"><span class="tag">{{ s.tag }}</span></p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap" id="visit">
+  <p class="hours">{{ cafe.hours }}</p>
+  <p class="small">Location: {{ cafe.location }}</p>
+  <p class="small">Contact: {{ cafe.contact }}</p>
+  <p class="small">Prices are in US dollars. Ask at the counter if you would like your drink hot or iced.</p>
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll(".filters button");
+  const groups = document.querySelectorAll(".group");
+  buttons.forEach(btn => btn.addEventListener("click", () => {
+    const f = btn.dataset.filter;
+    buttons.forEach(b => b.setAttribute("aria-pressed", b === btn));
+    groups.forEach(g => g.hidden = !(f === "all" || g.dataset.cat === f));
+  }));
+</script>
+</body>
+</html>
